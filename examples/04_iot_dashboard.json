@@ -1,0 +1,302 @@
+[
+    {
+        "id": "a563abaaeafc4004",
+        "type": "tab",
+        "label": "IoT Monitoring Dashboard",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "9e8eb9a7562f4f0b",
+        "type": "mqtt-broker",
+        "clientid": "dashboard_collector",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": "",
+        "name": "IoT Device Broker",
+        "broker": "iot.company.local",
+        "port": 1883
+    },
+    {
+        "id": "b4da8d13d3a548d7",
+        "type": "mqtt in",
+        "topic": "building/indoor/temperature",
+        "qos": "1",
+        "broker": "9e8eb9a7562f4f0b",
+        "name": "Indoor Temperature",
+        "z": "a563abaaeafc4004",
+        "x": 80,
+        "y": 80,
+        "wires": [
+            [
+                "8425e2ab535e45cf"
+            ]
+        ]
+    },
+    {
+        "id": "894321ceae754649",
+        "type": "mqtt in",
+        "topic": "building/outdoor/temperature",
+        "qos": "1",
+        "broker": "9e8eb9a7562f4f0b",
+        "name": "Outdoor Temperature",
+        "z": "a563abaaeafc4004",
+        "x": 80,
+        "y": 180,
+        "wires": [
+            [
+                "8425e2ab535e45cf"
+            ]
+        ]
+    },
+    {
+        "id": "efd5aa2775774356",
+        "type": "mqtt in",
+        "topic": "building/+/humidity",
+        "qos": "1",
+        "broker": "9e8eb9a7562f4f0b",
+        "name": "Humidity Sensors",
+        "z": "a563abaaeafc4004",
+        "x": 80,
+        "y": 280,
+        "wires": [
+            [
+                "8425e2ab535e45cf"
+            ]
+        ]
+    },
+    {
+        "id": "8f902961302a40d6",
+        "type": "mqtt in",
+        "topic": "building/+/pressure",
+        "qos": "1",
+        "broker": "9e8eb9a7562f4f0b",
+        "name": "Pressure Sensors",
+        "z": "a563abaaeafc4004",
+        "x": 80,
+        "y": 380,
+        "wires": [
+            [
+                "8425e2ab535e45cf"
+            ]
+        ]
+    },
+    {
+        "id": "0bd3da459a5c4d8a",
+        "type": "mqtt in",
+        "topic": "building/+/motion",
+        "qos": "0",
+        "broker": "9e8eb9a7562f4f0b",
+        "name": "Motion Detectors",
+        "z": "a563abaaeafc4004",
+        "x": 80,
+        "y": 480,
+        "wires": [
+            [
+                "8425e2ab535e45cf"
+            ]
+        ]
+    },
+    {
+        "id": "8425e2ab535e45cf",
+        "type": "function",
+        "func": "// Parse incoming sensor data\ntry {\n    // Handle both JSON and plain text payloads\n    if (typeof msg.payload === 'string') {\n        // Try to parse as JSON first\n        try {\n            msg.payload = JSON.parse(msg.payload);\n        } catch (e) {\n            // If not JSON, treat as numeric value\n            const numValue = parseFloat(msg.payload);\n            if (!isNaN(numValue)) {\n                msg.payload = { value: numValue };\n            } else {\n                throw new Error(\"Invalid payload format\");\n            }\n        }\n    }\n    \n    // Extract metadata from topic\n    const topicParts = msg.topic.split('/');\n    const sensorType = topicParts[topicParts.length - 1]; // last part is sensor type\n    const location = topicParts[1]; // second part is location\n    \n    // Standardize data structure\n    msg.sensorData = {\n        type: sensorType,\n        location: location,\n        value: msg.payload.value || msg.payload,\n        timestamp: msg.payload.timestamp || new Date().toISOString(),\n        unit: msg.payload.unit || getSensorUnit(sensorType),\n        device_id: msg.payload.device_id || `${location}_${sensorType}`\n    };\n    \n    // Helper function for units\n    function getSensorUnit(type) {\n        switch(type) {\n            case 'temperature': return '\u00b0C';\n            case 'humidity': return '%';\n            case 'pressure': return 'hPa';\n            case 'motion': return 'boolean';\n            default: return '';\n        }\n    }\n    \n    return msg;\n    \n} catch (error) {\n    msg.error = `Data parsing failed: ${error.message}`;\n    return msg;\n}",
+        "name": "Parse Sensor Data",
+        "z": "a563abaaeafc4004",
+        "x": 280,
+        "y": 80,
+        "wires": [
+            [
+                "d1efdf4ea2e14221"
+            ]
+        ]
+    },
+    {
+        "id": "d1efdf4ea2e14221",
+        "type": "function",
+        "func": "// Initialize context storage for historical data\nconst historyKey = `history_${msg.sensorData.device_id}`;\nlet history = context.get(historyKey) || [];\n\n// Add current reading to history\nhistory.push({\n    value: msg.sensorData.value,\n    timestamp: msg.sensorData.timestamp\n});\n\n// Keep only last 50 readings (sliding window)\nif (history.length > 50) {\n    history = history.slice(-50);\n}\ncontext.set(historyKey, history);\n\n// Calculate statistics\nconst values = history.map(h => h.value).filter(v => typeof v === 'number');\n\nif (values.length > 0) {\n    const sum = values.reduce((a, b) => a + b, 0);\n    const avg = sum / values.length;\n    const min = Math.min(...values);\n    const max = Math.max(...values);\n    \n    // Calculate standard deviation\n    const variance = values.reduce((sum, val) => sum + Math.pow(val - avg, 2), 0) / values.length;\n    const stdDev = Math.sqrt(variance);\n    \n    // Add statistics to message\n    msg.statistics = {\n        count: values.length,\n        current: msg.sensorData.value,\n        average: parseFloat(avg.toFixed(2)),\n        minimum: min,\n        maximum: max,\n        std_deviation: parseFloat(stdDev.toFixed(2)),\n        trend: values.length > 1 ? (values[values.length - 1] > values[values.length - 2] ? 'rising' : 'falling') : 'stable'\n    };\n}\n\nreturn msg;",
+        "name": "Calculate Statistics",
+        "z": "a563abaaeafc4004",
+        "x": 480,
+        "y": 80,
+        "wires": [
+            [
+                "fecdb45f24294009"
+            ]
+        ]
+    },
+    {
+        "id": "fecdb45f24294009",
+        "type": "function",
+        "func": "const sensor = msg.sensorData;\nconst stats = msg.statistics;\nlet alerts = [];\n\n// Define thresholds per sensor type\nconst thresholds = {\n    temperature: { min: 18, max: 26, critical_min: 10, critical_max: 35 },\n    humidity: { min: 30, max: 70, critical_min: 20, critical_max: 90 },\n    pressure: { min: 980, max: 1030, critical_min: 950, critical_max: 1050 }\n};\n\nif (thresholds[sensor.type]) {\n    const t = thresholds[sensor.type];\n    const value = sensor.value;\n    \n    // Check for critical alerts\n    if (value <= t.critical_min || value >= t.critical_max) {\n        alerts.push({\n            level: 'CRITICAL',\n            message: `${sensor.type} ${value < t.critical_min ? 'critically low' : 'critically high'}: ${value}${sensor.unit}`,\n            device_id: sensor.device_id,\n            location: sensor.location,\n            value: value,\n            threshold: value < t.critical_min ? t.critical_min : t.critical_max\n        });\n    }\n    // Check for warning alerts\n    else if (value <= t.min || value >= t.max) {\n        alerts.push({\n            level: 'WARNING',\n            message: `${sensor.type} ${value < t.min ? 'low' : 'high'}: ${value}${sensor.unit}`,\n            device_id: sensor.device_id,\n            location: sensor.location,\n            value: value,\n            threshold: value < t.min ? t.min : t.max\n        });\n    }\n}\n\n// Check for rapid changes (using std deviation)\nif (stats && stats.std_deviation > (stats.average * 0.3)) {\n    alerts.push({\n        level: 'INFO',\n        message: `High variability detected in ${sensor.type} readings`,\n        device_id: sensor.device_id,\n        std_deviation: stats.std_deviation,\n        average: stats.average\n    });\n}\n\n// Add alerts to message\nmsg.alerts = alerts;\nmsg.alert_count = alerts.length;\n\nreturn msg;",
+        "name": "Generate Alerts",
+        "outputs": 2,
+        "z": "a563abaaeafc4004",
+        "x": 680,
+        "y": 80,
+        "wires": [
+            [
+                "3da5c46753fa4e1b"
+            ],
+            [
+                "126f83afe84c4037"
+            ]
+        ]
+    },
+    {
+        "id": "3da5c46753fa4e1b",
+        "type": "change",
+        "rules": [
+            {
+                "t": "set",
+                "p": "dashboard",
+                "pt": "msg",
+                "to": "{}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "dashboard.sensor",
+                "pt": "msg",
+                "to": "sensorData",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "dashboard.statistics",
+                "pt": "msg",
+                "to": "statistics",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "dashboard.timestamp",
+                "pt": "msg",
+                "to": "",
+                "tot": "date"
+            }
+        ],
+        "name": "Format for Dashboard",
+        "z": "a563abaaeafc4004",
+        "x": 880,
+        "y": 80,
+        "wires": [
+            [
+                "b8c69825dcd0444f",
+                "d87791d20b4b44c7"
+            ]
+        ]
+    },
+    {
+        "id": "126f83afe84c4037",
+        "type": "function",
+        "func": "// Only process messages with alerts\nif (!msg.alerts || msg.alerts.length === 0) {\n    return null;\n}\n\n// Format alerts for notification system\nmsg.payload = {\n    timestamp: new Date().toISOString(),\n    source: 'IoT Monitoring System',\n    device_id: msg.sensorData.device_id,\n    location: msg.sensorData.location,\n    alerts: msg.alerts,\n    sensor_context: {\n        type: msg.sensorData.type,\n        current_value: msg.sensorData.value,\n        unit: msg.sensorData.unit,\n        statistics: msg.statistics\n    }\n};\n\n// Set topic based on highest alert level\nconst levels = msg.alerts.map(a => a.level);\nif (levels.includes('CRITICAL')) {\n    msg.topic = 'alerts/critical';\n    msg.priority = 1;\n} else if (levels.includes('WARNING')) {\n    msg.topic = 'alerts/warning';  \n    msg.priority = 2;\n} else {\n    msg.topic = 'alerts/info';\n    msg.priority = 3;\n}\n\nreturn msg;",
+        "name": "Format Alerts",
+        "z": "a563abaaeafc4004",
+        "x": 880,
+        "y": 180,
+        "wires": [
+            [
+                "74dd05f439d846e1"
+            ]
+        ]
+    },
+    {
+        "id": "b8c69825dcd0444f",
+        "type": "http request",
+        "method": "POST",
+        "url": "http://influxdb.local:8086/write?db=iot_sensors",
+        "name": "InfluxDB Storage",
+        "ret": "txt",
+        "z": "a563abaaeafc4004",
+        "x": 1080,
+        "y": 80
+    },
+    {
+        "id": "d87791d20b4b44c7",
+        "type": "http request",
+        "method": "POST",
+        "url": "https://dashboard.company.com/api/sensor-data",
+        "name": "Dashboard API",
+        "ret": "obj",
+        "z": "a563abaaeafc4004",
+        "x": 1080,
+        "y": 180
+    },
+    {
+        "id": "74dd05f439d846e1",
+        "type": "http request",
+        "method": "POST",
+        "url": "https://alerts.company.com/api/notify",
+        "name": "Alert Notifications",
+        "ret": "obj",
+        "z": "a563abaaeafc4004",
+        "x": 1080,
+        "y": 280
+    },
+    {
+        "id": "c4149048ca4c4832",
+        "type": "group",
+        "name": "Sensor Inputs",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "b4da8d13d3a548d7",
+            "894321ceae754649",
+            "efd5aa2775774356",
+            "8f902961302a40d6",
+            "0bd3da459a5c4d8a"
+        ],
+        "z": "a563abaaeafc4004"
+    },
+    {
+        "id": "5565f41999e54045",
+        "type": "group",
+        "name": "Data Processing",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "8425e2ab535e45cf",
+            "d1efdf4ea2e14221",
+            "fecdb45f24294009"
+        ],
+        "z": "a563abaaeafc4004"
+    },
+    {
+        "id": "69fe88a57e3e4a9f",
+        "type": "group",
+        "name": "Data Outputs",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "b8c69825dcd0444f",
+            "d87791d20b4b44c7",
+            "74dd05f439d846e1"
+        ],
+        "z": "a563abaaeafc4004"
+    }
+]

@@ -1,0 +1,211 @@
+[
+    {
+        "id": "787155bfe3ee4b8f",
+        "type": "tab",
+        "label": "IoT Data Processing Pipeline",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "20a68317ec67406b",
+        "type": "mqtt-broker",
+        "clientid": "data_processor",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": "",
+        "name": "IoT MQTT Broker",
+        "broker": "mqtt.iot-platform.com",
+        "port": 8883
+    },
+    {
+        "id": "aab1a957eb794eda",
+        "type": "mqtt in",
+        "topic": "sensors/+/temperature",
+        "qos": "2",
+        "broker": "20a68317ec67406b",
+        "name": "Temperature Sensors",
+        "z": "787155bfe3ee4b8f",
+        "x": 80,
+        "y": 100,
+        "wires": [
+            [
+                "2c57b7386440464a"
+            ]
+        ]
+    },
+    {
+        "id": "3ccf9a63cad547d4",
+        "type": "mqtt in",
+        "topic": "sensors/+/humidity",
+        "qos": "2",
+        "broker": "20a68317ec67406b",
+        "name": "Humidity Sensors",
+        "z": "787155bfe3ee4b8f",
+        "x": 80,
+        "y": 200,
+        "wires": [
+            [
+                "2c57b7386440464a"
+            ]
+        ]
+    },
+    {
+        "id": "2c57b7386440464a",
+        "type": "function",
+        "func": "// Parse JSON payload\ntry {\n    if (typeof msg.payload === 'string') {\n        msg.payload = JSON.parse(msg.payload);\n    }\n} catch (e) {\n    // Invalid JSON, create error message\n    msg.error = \"Invalid JSON format\";\n    msg.payload = null;\n    return msg;\n}\n\n// Extract device ID from topic\nconst topicParts = msg.topic.split('/');\nmsg.deviceId = topicParts[1];\nmsg.sensorType = topicParts[2];\n\n// Add processing timestamp\nmsg.processed_at = new Date().toISOString();\n\n// Validate required fields\nif (!msg.payload || typeof msg.payload.value === 'undefined') {\n    msg.error = \"Missing sensor value\";\n    return msg;\n}\n\n// Normalize sensor value\nmsg.payload.value = parseFloat(msg.payload.value);\nmsg.payload.device_id = msg.deviceId;\nmsg.payload.sensor_type = msg.sensorType;\n\nreturn msg;",
+        "name": "Validate & Parse Data",
+        "z": "787155bfe3ee4b8f",
+        "x": 280,
+        "y": 100,
+        "wires": [
+            [
+                "9204ca8106d84bd4"
+            ]
+        ]
+    },
+    {
+        "id": "9204ca8106d84bd4",
+        "type": "function",
+        "func": "// Check for errors first\nif (msg.error) {\n    return [null, null, msg]; // Send to error output (3rd output)\n}\n\nconst value = msg.payload.value;\nconst sensorType = msg.payload.sensor_type;\n\n// Route based on sensor type and alert conditions\nif (sensorType === 'temperature') {\n    if (value > 35 || value < 5) {\n        // Critical temperature alert\n        msg.alert_level = \"CRITICAL\";\n        msg.topic = \"alerts/temperature/critical\";\n        return [msg, null, null]; // Alert output (1st output)\n    } else {\n        // Normal temperature data\n        msg.topic = \"data/temperature/normal\";\n        return [null, msg, null]; // Normal data output (2nd output)\n    }\n} else if (sensorType === 'humidity') {\n    if (value > 90 || value < 20) {\n        // High/low humidity alert\n        msg.alert_level = \"WARNING\";\n        msg.topic = \"alerts/humidity/warning\";\n        return [msg, null, null]; // Alert output (1st output)\n    } else {\n        // Normal humidity data\n        msg.topic = \"data/humidity/normal\";\n        return [null, msg, null]; // Normal data output (2nd output)\n    }\n}\n\nreturn [null, null, msg]; // Unknown sensor type - error output",
+        "name": "Data Router",
+        "outputs": 3,
+        "z": "787155bfe3ee4b8f",
+        "x": 480,
+        "y": 100,
+        "wires": [
+            [
+                "92d5f22a8a4a4121"
+            ],
+            [
+                "01410f21f94442e3"
+            ],
+            [
+                "ace5de087e5d45a3"
+            ]
+        ]
+    },
+    {
+        "id": "92d5f22a8a4a4121",
+        "type": "change",
+        "rules": [
+            {
+                "t": "set",
+                "p": "headers",
+                "pt": "msg",
+                "to": "{\"Content-Type\": \"application/json\", \"X-Alert-Level\": \"HIGH\"}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "priority",
+                "pt": "msg",
+                "to": "high",
+                "tot": "str"
+            }
+        ],
+        "name": "Alert Headers",
+        "z": "787155bfe3ee4b8f",
+        "x": 680,
+        "y": 100,
+        "wires": [
+            [
+                "81a842a12b9a4913"
+            ]
+        ]
+    },
+    {
+        "id": "01410f21f94442e3",
+        "type": "change",
+        "rules": [
+            {
+                "t": "set",
+                "p": "headers",
+                "pt": "msg",
+                "to": "{\"Content-Type\": \"application/json\"}",
+                "tot": "json"
+            },
+            {
+                "t": "delete",
+                "p": "error",
+                "pt": "msg"
+            }
+        ],
+        "name": "Normal Data Headers",
+        "z": "787155bfe3ee4b8f",
+        "x": 680,
+        "y": 200,
+        "wires": [
+            [
+                "298f89279d0d44c2"
+            ]
+        ]
+    },
+    {
+        "id": "ace5de087e5d45a3",
+        "type": "function",
+        "func": "// Log error details\nconsole.log(\"Data processing error:\", {\n    timestamp: new Date().toISOString(),\n    topic: msg.topic,\n    deviceId: msg.deviceId,\n    error: msg.error,\n    original_payload: msg.payload\n});\n\n// Prepare error notification\nmsg.payload = {\n    error: msg.error,\n    device_id: msg.deviceId,\n    topic: msg.topic,\n    timestamp: new Date().toISOString()\n};\n\nmsg.topic = \"system/errors\";\nreturn msg;",
+        "name": "Log Errors",
+        "z": "787155bfe3ee4b8f",
+        "x": 680,
+        "y": 300,
+        "wires": [
+            [
+                "0dada1ea785c43ee"
+            ]
+        ]
+    },
+    {
+        "id": "81a842a12b9a4913",
+        "type": "http request",
+        "method": "POST",
+        "url": "https://alerts.example.com/api/sensor-alerts",
+        "name": "Alert Webhook",
+        "ret": "obj",
+        "z": "787155bfe3ee4b8f",
+        "x": 880,
+        "y": 100
+    },
+    {
+        "id": "298f89279d0d44c2",
+        "type": "http request",
+        "method": "POST",
+        "url": "https://data.example.com/api/sensor-data",
+        "name": "Data Storage API",
+        "ret": "obj",
+        "z": "787155bfe3ee4b8f",
+        "x": 880,
+        "y": 200
+    },
+    {
+        "id": "0dada1ea785c43ee",
+        "type": "http request",
+        "method": "POST",
+        "url": "https://logs.example.com/api/errors",
+        "name": "Error Logging API",
+        "ret": "txt",
+        "z": "787155bfe3ee4b8f",
+        "x": 880,
+        "y": 300
+    }
+]

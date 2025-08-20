@@ -1,0 +1,83 @@
+[
+    {
+        "id": "34cc6760d4bb49ca",
+        "type": "tab",
+        "label": "MQTT to HTTP Bridge",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "fe57de6916e04207",
+        "type": "mqtt-broker",
+        "clientid": "nodered_bridge",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": "",
+        "name": "Local MQTT Broker",
+        "broker": "localhost",
+        "port": 1883
+    },
+    {
+        "id": "1bae2aed6af647b1",
+        "type": "mqtt in",
+        "topic": "sensor/temperature",
+        "qos": "1",
+        "broker": "fe57de6916e04207",
+        "name": "Temperature Sensor",
+        "z": "34cc6760d4bb49ca",
+        "x": 100,
+        "y": 140,
+        "wires": [
+            [
+                "dfa90d68b8644f9d"
+            ]
+        ]
+    },
+    {
+        "id": "dfa90d68b8644f9d",
+        "type": "function",
+        "func": "// Parse the incoming temperature data\nlet temperature = parseFloat(msg.payload);\n\n// Add timestamp and validation\nmsg.payload = {\n    temperature: temperature,\n    timestamp: new Date().toISOString(),\n    unit: \"celsius\",\n    alert: temperature > 30 ? \"HIGH\" : \"NORMAL\"\n};\n\n// Set appropriate topic\nmsg.topic = \"processed/temperature\";\n\nreturn msg;",
+        "name": "Process Temperature Data",
+        "z": "34cc6760d4bb49ca",
+        "x": 350,
+        "y": 140,
+        "wires": [
+            [
+                "f8befb5659334c99"
+            ]
+        ]
+    },
+    {
+        "id": "f8befb5659334c99",
+        "type": "http request",
+        "method": "POST",
+        "url": "https://webhook.site/your-webhook-url",
+        "name": "Send to Webhook",
+        "headers": [],
+        "ret": "txt",
+        "z": "34cc6760d4bb49ca",
+        "x": 600,
+        "y": 140
+    }
+]

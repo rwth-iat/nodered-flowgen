@@ -1,0 +1,252 @@
+[
+    {
+        "id": "799ce52d97404f40",
+        "type": "tab",
+        "label": "Multi-Sensor Processing with Subflows",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ffeca5770d79462e",
+        "type": "subflow",
+        "info": "",
+        "category": "",
+        "in": [
+            {
+                "x": 0,
+                "y": 140,
+                "wires": [
+                    {
+                        "id": "1a75c87f652c45b5"
+                    }
+                ]
+            }
+        ],
+        "out": [
+            {
+                "x": 1000,
+                "y": 140,
+                "wires": [
+                    {
+                        "id": "4804ce8f7901436c",
+                        "port": 0
+                    }
+                ]
+            }
+        ],
+        "env": [],
+        "meta": {},
+        "color": "#DDAA99",
+        "name": "Data Transformer"
+    },
+    {
+        "id": "1a75c87f652c45b5",
+        "type": "function",
+        "func": "// Validate input data structure\nif (!msg.payload || typeof msg.payload !== 'object') {\n    msg.error = \"Invalid payload format\";\n    return null;\n}\n\n// Ensure required fields exist\nif (!msg.payload.value || !msg.payload.timestamp) {\n    msg.error = \"Missing required fields: value, timestamp\";\n    return null;\n}\n\nreturn msg;",
+        "name": "Validate Input",
+        "z": "ffeca5770d79462e",
+        "x": 50,
+        "y": 140,
+        "wires": [
+            [
+                "eaef3126851a4bd8"
+            ]
+        ]
+    },
+    {
+        "id": "eaef3126851a4bd8",
+        "type": "function",
+        "func": "const input = msg.payload;\n\n// Transform the data structure\nmsg.payload = {\n    sensor_id: input.device_id || \"unknown\",\n    measurement: parseFloat(input.value),\n    recorded_at: input.timestamp,\n    processed_at: new Date().toISOString(),\n    metadata: {\n        source_topic: msg.topic,\n        processing_version: \"1.0\"\n    }\n};\n\n// Add derived fields\nif (typeof input.value === 'number') {\n    msg.payload.value_squared = Math.pow(input.value, 2);\n    msg.payload.value_category = input.value > 50 ? \"HIGH\" : \"NORMAL\";\n}\n\nreturn msg;",
+        "name": "Transform Data",
+        "z": "ffeca5770d79462e",
+        "x": 250,
+        "y": 140,
+        "wires": [
+            [
+                "4804ce8f7901436c"
+            ]
+        ]
+    },
+    {
+        "id": "4804ce8f7901436c",
+        "type": "change",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "transformed/data",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "headers.Content-Type",
+                "pt": "msg",
+                "to": "application/json",
+                "tot": "str"
+            }
+        ],
+        "name": "Format Output",
+        "z": "ffeca5770d79462e",
+        "x": 450,
+        "y": 140
+    },
+    {
+        "id": "dae8769ceef6494a",
+        "type": "mqtt-broker",
+        "clientid": "subflow_demo",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": "",
+        "name": "Sensor Network Broker",
+        "broker": "sensors.example.com",
+        "port": 1883
+    },
+    {
+        "id": "64d3f613caf342df",
+        "type": "mqtt in",
+        "topic": "factory/pressure/+",
+        "qos": "1",
+        "broker": "dae8769ceef6494a",
+        "name": "Pressure Sensors",
+        "z": "799ce52d97404f40",
+        "x": 100,
+        "y": 80,
+        "wires": [
+            [
+                "678bfba45197414b"
+            ]
+        ]
+    },
+    {
+        "id": "4239b5cbcf7f434b",
+        "type": "mqtt in",
+        "topic": "factory/vibration/+",
+        "qos": "1",
+        "broker": "dae8769ceef6494a",
+        "name": "Vibration Sensors",
+        "z": "799ce52d97404f40",
+        "x": 100,
+        "y": 200,
+        "wires": [
+            [
+                "70c786613f534516"
+            ]
+        ]
+    },
+    {
+        "id": "a1b2a3d9e0c54f04",
+        "type": "mqtt in",
+        "topic": "factory/flow/+",
+        "qos": "1",
+        "broker": "dae8769ceef6494a",
+        "name": "Flow Rate Sensors",
+        "z": "799ce52d97404f40",
+        "x": 100,
+        "y": 320,
+        "wires": [
+            [
+                "46eb1789f16b4851"
+            ]
+        ]
+    },
+    {
+        "id": "678bfba45197414b",
+        "type": "subflow:ffeca5770d79462e",
+        "name": "Pressure Data Transformer",
+        "z": "799ce52d97404f40",
+        "x": 350,
+        "y": 80,
+        "wires": [
+            [
+                "7d3c0c11ac194486"
+            ]
+        ]
+    },
+    {
+        "id": "70c786613f534516",
+        "type": "subflow:ffeca5770d79462e",
+        "name": "Vibration Data Transformer",
+        "z": "799ce52d97404f40",
+        "x": 350,
+        "y": 200,
+        "wires": [
+            [
+                "86d1eea37bff4919"
+            ]
+        ]
+    },
+    {
+        "id": "46eb1789f16b4851",
+        "type": "subflow:ffeca5770d79462e",
+        "name": "Flow Rate Data Transformer",
+        "z": "799ce52d97404f40",
+        "x": 350,
+        "y": 320,
+        "wires": [
+            [
+                "0bf42bd9806b4caf"
+            ]
+        ]
+    },
+    {
+        "id": "7d3c0c11ac194486",
+        "type": "function",
+        "func": "const pressure = msg.payload.measurement;\n\n// Pressure-specific analysis\nmsg.payload.analysis = {\n    status: pressure > 100 ? \"OVERPRESSURE\" : pressure < 10 ? \"LOW_PRESSURE\" : \"NORMAL\",\n    risk_level: pressure > 150 ? \"HIGH\" : pressure > 100 ? \"MEDIUM\" : \"LOW\",\n    recommended_action: pressure > 150 ? \"IMMEDIATE_SHUTDOWN\" : \"MONITOR\"\n};\n\nmsg.topic = \"analysis/pressure\";\nreturn msg;",
+        "name": "Pressure Analysis",
+        "z": "799ce52d97404f40",
+        "x": 600,
+        "y": 80,
+        "wires": [
+            [
+                "0bf42bd9806b4caf"
+            ]
+        ]
+    },
+    {
+        "id": "86d1eea37bff4919",
+        "type": "function",
+        "func": "const vibration = msg.payload.measurement;\n\n// Vibration-specific analysis  \nmsg.payload.analysis = {\n    frequency_band: vibration > 50 ? \"HIGH_FREQ\" : vibration > 20 ? \"MID_FREQ\" : \"LOW_FREQ\",\n    bearing_condition: vibration > 40 ? \"POOR\" : vibration > 25 ? \"FAIR\" : \"GOOD\",\n    maintenance_due: vibration > 35\n};\n\nmsg.topic = \"analysis/vibration\";\nreturn msg;",
+        "name": "Vibration Analysis",
+        "z": "799ce52d97404f40",
+        "x": 600,
+        "y": 200,
+        "wires": [
+            [
+                "0bf42bd9806b4caf"
+            ]
+        ]
+    },
+    {
+        "id": "0bf42bd9806b4caf",
+        "type": "http request",
+        "method": "POST",
+        "url": "https://analytics.factory.com/api/sensor-analysis",
+        "name": "Analytics API",
+        "ret": "obj",
+        "z": "799ce52d97404f40",
+        "x": 850,
+        "y": 80
+    }
+]

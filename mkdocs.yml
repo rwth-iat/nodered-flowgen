@@ -1,0 +1,129 @@
+site_name: NodeRED Flow Generator SDK
+site_description: Python SDK for programmatically generating Node-RED flows with object-oriented abstractions and automatic grid layout management
+site_url: https://rwth-iat.github.io/nodered-flowgen
+repo_url: https://github.com/rwth-iat/nodered-flowgen
+repo_name: rwth-iat/nodered-flowgen
+
+theme:
+  name: material
+  palette:
+    # Light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - navigation.indexes
+    - toc.integrate
+    - toc.follow
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+  icon:
+    repo: fontawesome/brands/github
+    edit: material/pencil
+    view: material/eye
+
+plugins:
+  - search:
+      lang: en
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            docstring_style: google
+            show_source: true
+            show_root_heading: true
+            show_root_toc_entry: false
+            merge_init_into_class: true
+            show_signature_annotations: true
+            separate_signature: true
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - pymdownx.details
+  - attr_list
+  - md_in_html
+  - def_list
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:materialx.emoji.twemoji
+      emoji_generator: !!python/name:materialx.emoji.to_svg
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - getting-started/index.md
+    - Installation: getting-started/installation.md
+    - Quick Start: getting-started/quickstart.md
+    - Your First Flow: getting-started/first-flow.md
+  - User Guide:
+    - user-guide/index.md
+    - Core Concepts: user-guide/concepts.md
+    - Flow Management: user-guide/flows.md
+    - Node Types: user-guide/nodes.md
+    - Subflows: user-guide/subflows.md
+    - Grid Layout: user-guide/layout.md
+    - Error Handling: user-guide/error-handling.md
+  - Examples:
+    - examples/index.md
+    - Basic Examples: examples/basic.md
+    - IoT Patterns: examples/iot.md
+    - Advanced Patterns: examples/advanced.md
+    - Real-World Use Cases: examples/real-world.md
+  - API Reference:
+    - api/index.md
+    - Core Classes: api/core.md
+    - Node Types: api/nodes.md
+    - Flow Management: api/flows.md
+    - Exceptions: api/exceptions.md
+    - Validation: api/validation.md
+  - Development:
+    - development/index.md
+    - Contributing: development/contributing.md
+    - Testing: development/testing.md
+    - Release Process: development/releases.md
+  - Changelog: changelog.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/rwth-iat/nodered-flowgen
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/nodered-flowgen/
+  
+  version:
+    provider: mike
