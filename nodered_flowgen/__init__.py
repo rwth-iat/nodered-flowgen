@@ -15,7 +15,7 @@ Usage:
 """
 
 from .base import NodeBase, Node, ConfigNode
-from .nodes import MQTTBroker, MQTTIn, HTTPRequest, Change, Function, Json, Group
+from .nodes import MQTTBroker, MQTTIn, HTTPRequest, Change, Function, Json, Group, Inject, OpcUaEndpoint, OpcUaItem, OpcUaClient
 from .flow import Flow, Subflow
 from .exceptions import (
     NodeRedFlowGenError,
@@ -40,6 +40,10 @@ __all__ = [
     'Function',
     'Json',
     'Group',
+    'Inject',
+    'OpcUaEndpoint',
+    'OpcUaItem',
+    'OpcUaClient',
     
     # Flow management
     'Flow',

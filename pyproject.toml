@@ -51,9 +51,6 @@ docs = [
     "mike>=1.1.0",
 ]
 
-[tool.setuptools.packages.find]
-where = ["nodered_flowgen"]
-
 [tool.setuptools.package-data]
 "nodered_flowgen" = ["templates/*.json"]
 

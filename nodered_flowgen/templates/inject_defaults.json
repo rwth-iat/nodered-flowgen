@@ -1,0 +1,8 @@
+{
+  "props": [
+    {"p": "payload"},
+    {"p": "topic", "vt": "str"}
+  ],
+  "crontab": "",
+  "topic": ""
+}

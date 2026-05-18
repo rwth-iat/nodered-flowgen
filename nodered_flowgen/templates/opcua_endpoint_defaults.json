@@ -1,0 +1,9 @@
+{
+  "secpol": "None",
+  "secmode": "None",
+  "none": true,
+  "login": false,
+  "usercert": false,
+  "usercertificate": "",
+  "userprivatekey": ""
+}

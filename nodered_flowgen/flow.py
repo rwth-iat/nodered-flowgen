@@ -123,7 +123,7 @@ class Flow:
         validate_node_instance(node, "node")
 
         # Assign the flow id if not already set
-        if "z" not in node.properties and node.type not in ["mqtt-broker"]:
+        if "z" not in node.properties and node.type not in ["mqtt-broker", "OpcUa-Endpoint"]:
             node.properties["z"] = self.base_data["id"]
 
         # If a column is specified, compute and set the x and y coordinates

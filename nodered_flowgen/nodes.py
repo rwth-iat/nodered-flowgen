@@ -171,13 +171,140 @@ class Json(Node):
 
     def __init__(self, action: str = "", **kwargs: Any) -> None:
         """Initialize JSON node.
-        
+
         Args:
             action: JSON processing action ("", "str", or "obj")
             **kwargs: Additional node properties
-            
+
         Raises:
             ValidationError: If action is not valid
         """
         validate_json_action(action)
         super().__init__("json", action=action, **kwargs)
+
+
+class Inject(Node):
+    """
+    Represents a Node-RED inject node for triggering flows manually or on a timer.
+    """
+
+    def __init__(
+        self,
+        payload: str = "",
+        payload_type: str = "str",
+        repeat: str = "",
+        once: bool = False,
+        once_delay: float = 0.1,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize inject node.
+
+        Args:
+            payload: Payload value to inject
+            payload_type: Type of payload ("bool", "str", "num", "json", etc.)
+            repeat: Repeat interval in seconds as string, "" for no repeat
+            once: Whether to trigger once on deploy
+            once_delay: Delay in seconds before the once trigger fires
+            **kwargs: Override any default inject properties
+        """
+        template_path = os.path.join(
+            os.path.dirname(__file__), "templates", "inject_defaults.json"
+        )
+        try:
+            with open(template_path, "r") as f:
+                defaults = json.load(f)
+        except FileNotFoundError:
+            raise ConfigurationError(f"Inject template file not found: {template_path}")
+        except json.JSONDecodeError as e:
+            raise ConfigurationError(f"Invalid JSON in inject template: {e}")
+
+        defaults["payload"] = payload
+        defaults["payloadType"] = payload_type
+        defaults["repeat"] = repeat
+        defaults["once"] = once
+        defaults["onceDelay"] = once_delay
+        defaults.update(kwargs)
+
+        super().__init__("inject", **defaults)
+
+
+class OpcUaEndpoint(ConfigNode):
+    """
+    Represents an OPC UA endpoint configuration node (node-red-contrib-opcua).
+    """
+
+    def __init__(self, endpoint: str, name: str = "", **kwargs: Any) -> None:
+        """Initialize OPC UA endpoint configuration.
+
+        Args:
+            endpoint: OPC UA server endpoint URL (e.g. opc.tcp://host:4840)
+            name: Display name for the endpoint
+            **kwargs: Override any default endpoint properties
+        """
+        template_path = os.path.join(
+            os.path.dirname(__file__), "templates", "opcua_endpoint_defaults.json"
+        )
+        try:
+            with open(template_path, "r") as f:
+                defaults = json.load(f)
+        except FileNotFoundError:
+            raise ConfigurationError(f"OPC UA endpoint template file not found: {template_path}")
+        except json.JSONDecodeError as e:
+            raise ConfigurationError(f"Invalid JSON in OPC UA endpoint template: {e}")
+
+        defaults["name"] = name
+        defaults["endpoint"] = endpoint
+        defaults.update(kwargs)
+
+        super().__init__("OpcUa-Endpoint", **defaults)
+
+
+class OpcUaItem(Node):
+    """
+    Represents an OPC UA item node that defines a node to read.
+    Wires to an OpcUaClient node.
+    """
+
+    def __init__(self, item: str, datatype: str = "Double", name: str = "", **kwargs: Any) -> None:
+        """Initialize OPC UA item node.
+
+        Args:
+            item: OPC UA NodeId (e.g. ns=2;s=0:Device/Value)
+            datatype: OPC UA data type (e.g. Double, Float, Int32, String)
+            name: Display name for the item
+            **kwargs: Additional node properties
+        """
+        super().__init__("OpcUa-Item", item=item, datatype=datatype, value="", name=name, **kwargs)
+
+
+class OpcUaClient(Node):
+    """
+    Represents an OPC UA client node that reads or subscribes to items.
+    Receives items from OpcUaItem and outputs their values.
+    """
+
+    def __init__(self, endpoint: str = "", action: str = "read", **kwargs: Any) -> None:
+        """Initialize OPC UA client node.
+
+        Args:
+            endpoint: OpcUaEndpoint config node ID
+            action: Operation action (read, subscribe, monitor)
+            **kwargs: Override any default client properties
+        """
+        template_path = os.path.join(
+            os.path.dirname(__file__), "templates", "opcua_client_defaults.json"
+        )
+        try:
+            with open(template_path, "r") as f:
+                defaults = json.load(f)
+        except FileNotFoundError:
+            raise ConfigurationError(f"OPC UA client template file not found: {template_path}")
+        except json.JSONDecodeError as e:
+            raise ConfigurationError(f"Invalid JSON in OPC UA client template: {e}")
+
+        defaults["endpoint"] = endpoint
+        defaults["action"] = action
+        defaults["name"] = kwargs.pop("name", "")
+        defaults.update(kwargs)
+
+        super().__init__("OpcUa-Client", **defaults)

@@ -1,0 +1,20 @@
+{
+  "deadbandtype": "a",
+  "deadbandvalue": 1,
+  "time": 10,
+  "timeUnit": "s",
+  "certificate": "n",
+  "localfile": "",
+  "localkeyfile": "",
+  "securitymode": "None",
+  "securitypolicy": "None",
+  "useTransport": false,
+  "maxChunkCount": 1,
+  "maxMessageSize": 8192,
+  "receiveBufferSize": 8192,
+  "sendBufferSize": 8192,
+  "setstatusandtime": false,
+  "keepsessionalive": false,
+  "applicationName": "",
+  "applicationUri": ""
+}
