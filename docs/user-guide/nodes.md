@@ -115,6 +115,32 @@ user_api = HTTPIn(
 - File uploads
 - Authentication endpoints
 
+### Inject
+
+Manually or periodically trigger a flow, optionally with a fixed payload.
+
+```python
+from nodered_flowgen import Inject
+
+# Fire once shortly after deploy
+startup_trigger = Inject(once=True, once_delay=0.5)
+
+# Repeat every 5 seconds with a timestamp payload
+poll_trigger = Inject(
+    payload="",
+    payload_type="date",
+    repeat="5"
+)
+
+# Inject a fixed string payload on manual click
+manual_trigger = Inject(payload="run", payload_type="str")
+```
+
+**Common Use Cases:**
+- Triggering periodic polling (e.g. OPC UA reads)
+- Manual flow testing
+- Sending a fixed value or timestamp on deploy
+
 ---
 
 ## Processing Nodes
@@ -567,6 +593,49 @@ iot_broker = MQTTBroker(
 - `password`: Authentication password
 - `use_tls`: Enable TLS encryption
 - `client_id`: MQTT client identifier
+
+### OPC UA Endpoint, Item and Client
+
+Read or subscribe to tags on an OPC UA server, using
+[`node-red-contrib-opcua`](https://flows.nodered.org/node/node-red-contrib-opcua).
+
+- `OpcUaEndpoint` is a **configuration node** (like `MQTTBroker`) describing
+  the server connection. It is shared across nodes and is not pinned to a
+  single flow tab.
+- `OpcUaItem` defines a single NodeId to read.
+- `OpcUaClient` performs the read/subscribe/monitor action against the
+  endpoint, using one or more `OpcUaItem` nodes as input.
+
+```python
+from nodered_flowgen import OpcUaEndpoint, OpcUaItem, OpcUaClient, Inject, Flow
+
+flow = Flow("OPC UA Example")
+
+# Shared connection configuration
+endpoint = OpcUaEndpoint(
+    endpoint="opc.tcp://localhost:4840",
+    name="PLC"
+)
+flow.add_node(endpoint)
+
+# Periodically trigger a read
+poll_trigger = Inject(payload="", payload_type="date", repeat="5")
+flow.add_node(poll_trigger, column=0)
+
+# Item to read and the client that performs the read
+item = OpcUaItem(item="ns=2;s=Device.Value", datatype="Double")
+client = OpcUaClient(endpoint=endpoint.id, action="read")
+flow.add_node(item, column=0)
+flow.add_node(client, column=1)
+
+poll_trigger.add_wire(client)
+item.add_wire(client)
+```
+
+**Configuration Options:**
+- `OpcUaEndpoint(endpoint, name)`: server URL (e.g. `opc.tcp://host:4840`) and display name
+- `OpcUaItem(item, datatype)`: OPC UA NodeId (e.g. `ns=2;s=0:Device/Value`) and data type (`Double`, `Float`, `Int32`, `String`, ...)
+- `OpcUaClient(endpoint, action)`: id of the `OpcUaEndpoint` config node and action (`read`, `subscribe`, `monitor`)
 
 ---
 

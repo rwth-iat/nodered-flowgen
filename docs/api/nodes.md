@@ -18,6 +18,15 @@ All available Node-RED node implementations provided by the library.
       show_root_heading: true
       show_source: true
 
+## Trigger Nodes
+
+### Inject
+
+::: nodered_flowgen.nodes.Inject
+    options:
+      show_root_heading: true
+      show_source: true
+
 ## HTTP Nodes
 
 ### HTTPRequest
@@ -46,6 +55,29 @@ All available Node-RED node implementations provided by the library.
 ### Json
 
 ::: nodered_flowgen.nodes.Json
+    options:
+      show_root_heading: true
+      show_source: true
+
+## OPC UA Nodes
+
+### OpcUaEndpoint
+
+::: nodered_flowgen.nodes.OpcUaEndpoint
+    options:
+      show_root_heading: true
+      show_source: true
+
+### OpcUaItem
+
+::: nodered_flowgen.nodes.OpcUaItem
+    options:
+      show_root_heading: true
+      show_source: true
+
+### OpcUaClient
+
+::: nodered_flowgen.nodes.OpcUaClient
     options:
       show_root_heading: true
       show_source: true
@@ -154,6 +186,31 @@ processor = Function(
     return msg;
     """
 )
+```
+
+### OPC UA Polling
+
+```python
+from nodered_flowgen import Inject, OpcUaEndpoint, OpcUaItem, OpcUaClient, Flow
+
+flow = Flow("OPC UA Example")
+
+# Shared connection config (no 'z' property, like mqtt-broker)
+endpoint = OpcUaEndpoint(endpoint="opc.tcp://localhost:4840", name="PLC")
+flow.add_node(endpoint)
+
+# Trigger a read every 5 seconds
+poll_trigger = Inject(payload="", payload_type="date", repeat="5")
+flow.add_node(poll_trigger, column=0)
+
+# Item to read and the client that performs the read
+item = OpcUaItem(item="ns=2;s=Device.Value", datatype="Double")
+client = OpcUaClient(endpoint=endpoint.id, action="read")
+flow.add_node(item, column=0)
+flow.add_node(client, column=1)
+
+poll_trigger.add_wire(client)
+item.add_wire(client)
 ```
 
 ### Node Organization

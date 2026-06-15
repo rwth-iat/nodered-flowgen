@@ -58,7 +58,7 @@ print(json_output)
 - **Grid Layout System**: Automatic node positioning with configurable columns
 - **Type Safety**: Full type hint coverage for better IDE support
 - **Node-RED Compatibility**: Generates JSON that can be imported into Node-RED
-- **Multiple Node Types**: MQTT, HTTP, Function, Change, JSON, Group support
+- **Multiple Node Types**: MQTT, HTTP, Function, Change, JSON, Group, Inject, OPC UA support
 - **Subflow Support**: Create reusable subflow components
 - **Input Validation**: Built-in validation for common errors
 - **Zero External Dependencies**: Uses only Python standard library
@@ -74,6 +74,10 @@ print(json_output)
 - `Change` - Message transformation nodes
 - `Json` - JSON parsing/formatting nodes
 - `Group` - Node organization and grouping
+- `Inject` - Manual or timer-based flow triggers
+- `OpcUaEndpoint` - OPC UA server connection configuration
+- `OpcUaItem` - OPC UA NodeId to read
+- `OpcUaClient` - OPC UA read/subscribe/monitor client
 
 ## Testing
 
