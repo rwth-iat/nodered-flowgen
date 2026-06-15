@@ -850,7 +850,7 @@ def test_subflow_functionality():
     flow_json = main_flow.generate_json()
     assert test_subflow.id in flow_json
     
-    print("✅ All subflow tests passed")
+    print("All subflow tests passed")
 
 # Run tests
 test_subflow_functionality()

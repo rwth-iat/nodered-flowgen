@@ -61,23 +61,23 @@ def safe_flow_creation():
         return flow.generate_json()
         
     except ValidationError as e:
-        print(f"❌ Validation Error: {e}")
+        print(f"Validation Error: {e}")
         return None
         
     except ConnectionError as e:
-        print(f"❌ Connection Error: {e}")
+        print(f"Connection Error: {e}")
         return None
         
     except ConfigurationError as e:
-        print(f"❌ Configuration Error: {e}")
+        print(f"Configuration Error: {e}")
         return None
         
     except LayoutError as e:
-        print(f"❌ Layout Error: {e}")
+        print(f"Layout Error: {e}")
         return None
         
     except NodeRedFlowGenError as e:
-        print(f"❌ General Library Error: {e}")
+        print(f"General Library Error: {e}")
         return None
 ```
 
@@ -182,7 +182,7 @@ def robust_node_addition(flow, node, column=None, fallback_column=0):
         return flow.add_node(node, column=column)
     except ValidationError as e:
         if "column" in str(e).lower() and fallback_column is not None:
-            print(f"⚠️  Column {column} invalid, using fallback {fallback_column}")
+            print(f"Column {column} invalid, using fallback {fallback_column}")
             return flow.add_node(node, column=fallback_column)
         raise
 
@@ -194,9 +194,9 @@ def safe_connection(flow, source, target, max_retries=3):
             return True
         except ConnectionError as e:
             if attempt == max_retries - 1:
-                print(f"❌ Connection failed after {max_retries} attempts: {e}")
+                print(f"Connection failed after {max_retries} attempts: {e}")
                 return False
-            print(f"⚠️  Connection attempt {attempt + 1} failed, retrying...")
+            print(f"Connection attempt {attempt + 1} failed, retrying...")
             # Could add delay here if needed
     return False
 ```

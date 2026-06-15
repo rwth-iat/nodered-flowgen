@@ -119,9 +119,9 @@ json_output = flow.generate_json()
 with open("iot_pipeline.json", "w") as f:
     f.write(json_output)
 
-print("✅ Flow generated successfully!")
-print(f"📁 Saved to: iot_pipeline.json")
-print(f"📊 Total nodes: {len(flow.nodes)}")
+print("Flow generated successfully!")
+print(f"Saved to: iot_pipeline.json")
+print(f"Total nodes: {len(flow.nodes)}")
 ```
 
 ## Complete Code
@@ -208,9 +208,9 @@ Here's the complete script:
         with open("iot_pipeline.json", "w") as f:
             f.write(json_output)
         
-        print("✅ Flow generated successfully!")
-        print(f"📁 Saved to: iot_pipeline.json")
-        print(f"📊 Total nodes: {len(flow.nodes)}")
+        print("Flow generated successfully!")
+        print(f"Saved to: iot_pipeline.json")
+        print(f"Total nodes: {len(flow.nodes)}")
         
         return flow
     
@@ -312,7 +312,7 @@ The SDK creates a JSON structure that Node-RED can import directly:
 
 ## Next Steps
 
-🎉 **Congratulations!** You've created your first Node-RED flow with the SDK.
+**Congratulations!** You've created your first Node-RED flow with the SDK.
 
 Now explore:
 

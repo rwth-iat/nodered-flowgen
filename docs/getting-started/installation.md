@@ -49,12 +49,12 @@ from nodered_flowgen import Flow, MQTTBroker, MQTTIn
 
 # Create a simple flow to verify everything works
 flow = Flow("Test Flow")
-print(f"✅ SDK installed successfully! Flow ID: {flow.base_data['id']}")
+print(f"SDK installed successfully! Flow ID: {flow.base_data['id']}")
 ```
 
 Expected output:
 ```
-✅ SDK installed successfully! Flow ID: a1b2c3d4e5f6g7h8
+SDK installed successfully! Flow ID: a1b2c3d4e5f6g7h8
 ```
 
 ## Development Setup
@@ -159,7 +159,7 @@ Run these commands to verify your installation:
 
 ```bash
 # Basic functionality test
-python -c "from nodered_flowgen import Flow; print('✅ Basic import works')"
+python -c "from nodered_flowgen import Flow; print('Basic import works')"
 
 # Full feature test
 python -c "
@@ -173,8 +173,8 @@ flow.add_node(mqtt, column=0)
 flow.add_node(http, column=1)
 flow.connect_nodes(mqtt, http)
 json_output = flow.generate_json()
-print('✅ Full SDK functionality works')
-print(f'✅ Generated {len(json_output)} characters of JSON')
+print('Full SDK functionality works')
+print(f'Generated {len(json_output)} characters of JSON')
 "
 ```
 
@@ -187,4 +187,4 @@ With the SDK installed, you're ready to:
 3. **[Read the User Guide](../user-guide/index.md)** - Understand key concepts
 
 !!! success "Installation Complete!"
-    You now have the NodeRED Flow Generator SDK ready to use. Let's build something amazing! 🚀
+    You now have the NodeRED Flow Generator SDK ready to use. Let's build something amazing!

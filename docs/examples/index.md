@@ -109,46 +109,6 @@ flow.connect_nodes(transformer, formatter)
 print(flow.generate_json())
 ```
 
-## Complete Examples
-
-Explore complete, production-ready examples:
-
-### [Basic Examples](basic.md)
-- Simple MQTT-HTTP bridge
-- Data validation and transformation
-- Error handling patterns
-- JSON processing workflows
-
-### [IoT Examples](iot.md)
-- Sensor data collection
-- Device management
-- Real-time monitoring
-- Alert systems
-
-### [API Integration](api.md)
-- REST API orchestration
-- Webhook processing
-- Authentication flows
-- Rate limiting
-
-### [Data Processing](data-processing.md)
-- ETL pipelines
-- Stream processing
-- Batch operations
-- Data aggregation
-
-### [Advanced Patterns](advanced.md)
-- Subflow libraries
-- Dynamic routing
-- Event-driven architectures
-- Complex error handling
-
-### [Real-World Use Cases](real-world.md)
-- Production deployments
-- Integration scenarios
-- Performance optimization
-- Maintenance strategies
-
 ## Running the Examples
 
 ### Prerequisites
@@ -274,7 +234,7 @@ def main():
     json_output = flow.generate_json()
     save_flow_json(json_output, "sensor_flow.json")
     
-    print("✅ Sensor flow created successfully")
+    print("Sensor flow created successfully")
 
 if __name__ == "__main__":
     main()
@@ -289,15 +249,15 @@ try:
     json_output = flow.generate_json()
     
 except ValidationError as e:
-    print(f"❌ Validation Error: {e}")
+    print(f"Validation Error: {e}")
     print("Check your node configurations and try again.")
     
 except ConnectionError as e:
-    print(f"❌ Connection Error: {e}")
+    print(f"Connection Error: {e}")
     print("Ensure all nodes are added to the flow before connecting.")
     
 except Exception as e:
-    print(f"❌ Unexpected Error: {e}")
+    print(f"Unexpected Error: {e}")
     print("Please check the error details and consult the documentation.")
 ```
 
@@ -352,10 +312,10 @@ def test_example_flows():
             assert isinstance(parsed, list)
             assert len(parsed) > 0
             
-            print(f"✅ {example_func.__name__} - Valid JSON generated")
+            print(f"{example_func.__name__} - Valid JSON generated")
             
         except Exception as e:
-            print(f"❌ {example_func.__name__} - Failed: {e}")
+            print(f"{example_func.__name__} - Failed: {e}")
 
 if __name__ == "__main__":
     test_example_flows()
@@ -405,11 +365,11 @@ def main():
         with open('example_output.json', 'w') as f:
             f.write(json_output)
         
-        print("✅ Example completed successfully")
+        print("Example completed successfully")
         print(f"Generated JSON saved to example_output.json")
         
     except Exception as e:
-        print(f"❌ Example failed: {e}")
+        print(f"Example failed: {e}")
 
 if __name__ == "__main__":
     main()
@@ -425,11 +385,6 @@ if __name__ == "__main__":
 
 ## Getting Help
 
-- **First time?** Start with [Basic Examples](basic.md)
 - **Specific question?** Check [API Reference](../api/index.md)
 - **Need help?** See [User Guide](../user-guide/index.md)
 - **Found an issue?** Report on GitHub Issues
-
----
-
-**Ready to explore?** Choose an example category above or start with the [Basic Examples](basic.md) to learn the fundamentals.

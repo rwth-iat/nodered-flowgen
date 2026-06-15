@@ -87,7 +87,7 @@ def validate_flow_structure(flow):
     if isolated_nodes:
         raise ValidationError(f"Isolated nodes found: {isolated_nodes}")
     
-    print("✅ Flow structure validation passed")
+    print("Flow structure validation passed")
 
 # Usage
 try:
@@ -276,7 +276,7 @@ def validate_subflow_connection(subflow, node, connection_type):
     if connection_type == "input":
         # Additional input-specific validation
         if len(subflow.base_data.get("in", [])) > 0:
-            print("⚠️  Subflow already has input connection")
+            print("Subflow already has input connection")
     
     elif connection_type == "output":
         # Additional output-specific validation
@@ -331,7 +331,7 @@ report = validator.get_report()
 if not report["valid"]:
     print(f"Validation failed: {report['summary']}")
     for error in report["errors"]:
-        print(f"  ❌ {error}")
+        print(f"  {error}")
 ```
 
 ## Best Practices

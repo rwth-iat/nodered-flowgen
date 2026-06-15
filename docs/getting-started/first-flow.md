@@ -506,10 +506,10 @@ Here's the complete flow creation function:
         with open("temperature_monitoring_system.json", "w") as f:
             f.write(json_output)
         
-        print("✅ Temperature Monitoring System generated!")
-        print(f"📁 Saved to: temperature_monitoring_system.json")
-        print(f"📊 Total nodes: {len(flow.nodes)}")
-        print("🚀 Ready to import into Node-RED!")
+        print("Temperature Monitoring System generated!")
+        print(f"Saved to: temperature_monitoring_system.json")
+        print(f"Total nodes: {len(flow.nodes)}")
+        print("Ready to import into Node-RED!")
     ```
 
 ## Testing Your Flow
@@ -554,15 +554,15 @@ mosquitto_pub -h mqtt.company.local -t "warehouse/sensor01/temperature" -m "35.0
 
 By building this complete temperature monitoring system, you've learned:
 
-- ✅ **Flow Structure** - How to organize complex flows with multiple columns
-- ✅ **MQTT Configuration** - Setting up brokers and multiple sensor inputs
-- ✅ **Data Processing** - Validating and transforming sensor data
-- ✅ **Alert Logic** - Implementing threshold-based alerting
-- ✅ **Multiple Outputs** - Using function nodes with multiple outputs
-- ✅ **Data Storage** - Formatting data for time-series databases
-- ✅ **Notifications** - Sending alerts to external services
-- ✅ **Organization** - Using groups to organize complex flows
-- ✅ **Real-world Patterns** - Building production-ready IoT systems
+- **Flow Structure** - How to organize complex flows with multiple columns
+- **MQTT Configuration** - Setting up brokers and multiple sensor inputs
+- **Data Processing** - Validating and transforming sensor data
+- **Alert Logic** - Implementing threshold-based alerting
+- **Multiple Outputs** - Using function nodes with multiple outputs
+- **Data Storage** - Formatting data for time-series databases
+- **Notifications** - Sending alerts to external services
+- **Organization** - Using groups to organize complex flows
+- **Real-world Patterns** - Building production-ready IoT systems
 
 ## Next Steps
 
@@ -573,4 +573,4 @@ Now that you've built your first complete flow:
 3. **Review [Examples](../examples/index.md)** - See more patterns and use cases
 4. **Practice** - Build your own flows for different scenarios
 
-🎉 **Congratulations!** You've successfully created a sophisticated Node-RED flow using the library. You're now ready to build complex IoT and automation systems with confidence!
+**Congratulations!** You've successfully created a sophisticated Node-RED flow using the library. You're now ready to build complex IoT and automation systems with confidence!

@@ -100,10 +100,6 @@ nav:
     - Error Handling: user-guide/error-handling.md
   - Examples:
     - examples/index.md
-    - Basic Examples: examples/basic.md
-    - IoT Patterns: examples/iot.md
-    - Advanced Patterns: examples/advanced.md
-    - Real-World Use Cases: examples/real-world.md
   - API Reference:
     - api/index.md
     - Core Classes: api/core.md
@@ -111,12 +107,6 @@ nav:
     - Flow Management: api/flows.md
     - Exceptions: api/exceptions.md
     - Validation: api/validation.md
-  - Development:
-    - development/index.md
-    - Contributing: development/contributing.md
-    - Testing: development/testing.md
-    - Release Process: development/releases.md
-  - Changelog: changelog.md
 
 extra:
   social:

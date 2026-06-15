@@ -668,9 +668,9 @@ def validate_flow_completeness(flow):
 try:
     validate_flow_completeness(flow)
     flow_json = flow.generate_json()
-    print("✅ Flow exported successfully")
+    print("Flow exported successfully")
 except ValidationError as e:
-    print(f"❌ Flow validation failed: {e}")
+    print(f"Flow validation failed: {e}")
 ```
 
 ## Performance Considerations

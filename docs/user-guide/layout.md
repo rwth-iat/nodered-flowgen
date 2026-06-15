@@ -379,7 +379,7 @@ def optimize_layout(flow, max_nodes_per_column=5):
     ]
     
     if overloaded:
-        print(f"⚠️  Overloaded columns detected: {overloaded}")
+        print(f"Overloaded columns detected: {overloaded}")
         print("Consider:")
         print("- Adding more columns")
         print("- Restructuring the flow logic")

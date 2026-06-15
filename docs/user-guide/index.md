@@ -67,12 +67,10 @@ This user guide covers everything you need to know to master the library:
 1. Master **[Grid Layout](layout.md)** for professional-looking flows
 2. Learn **[Subflows](subflows.md)** for code reuse and organization
 3. Implement proper **[Error Handling](error-handling.md)**
-4. Explore **[Advanced Examples](../examples/advanced.md)**
+4. Explore **[Examples](../examples/index.md)**
 
 ### Advanced (Production Usage)
-1. Study **[Real-World Use Cases](../examples/real-world.md)**
-2. Review **[API Reference](../api/index.md)** for detailed specifications
-3. Contribute to **[Development](../development/index.md)**
+1. Review **[API Reference](../api/index.md)** for detailed specifications
 
 ## Common Workflows
 
@@ -209,7 +207,6 @@ except ConnectionError as e:
 - **Specific question?** Check **[API Reference](../api/index.md)**
 - **Need examples?** Browse **[Examples](../examples/index.md)**
 - **Found a bug?** Report on GitHub Issues
-- **Want to contribute?** See **[Development Guide](../development/index.md)**
 
 ---
 

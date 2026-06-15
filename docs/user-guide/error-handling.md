@@ -55,23 +55,23 @@ def create_safe_flow():
         return flow.generate_json()
         
     except ValidationError as e:
-        print(f"❌ Validation Error: {e}")
+        print(f"Validation Error: {e}")
         return None
         
     except ConnectionError as e:
-        print(f"❌ Connection Error: {e}")
+        print(f"Connection Error: {e}")
         return None
         
     except Exception as e:
-        print(f"❌ Unexpected Error: {e}")
+        print(f"Unexpected Error: {e}")
         return None
 
 # Usage
 flow_json = create_safe_flow()
 if flow_json:
-    print("✅ Flow created successfully")
+    print("Flow created successfully")
 else:
-    print("❌ Flow creation failed")
+    print("Flow creation failed")
 ```
 
 ### Comprehensive Error Handler
@@ -187,7 +187,7 @@ def create_robust_flow():
     finally:
         summary = error_handler.get_summary()
         if summary['has_errors']:
-            print(f"❌ Flow creation completed with {summary['errors']} errors and {summary['warnings']} warnings")
+            print(f"Flow creation completed with {summary['errors']} errors and {summary['warnings']} warnings")
 ```
 
 ## Flow-Level Error Handling
@@ -373,11 +373,11 @@ builder.safe_connect_nodes(processor, output_node)
 result = builder.validate_and_generate()
 
 if result['success']:
-    print("✅ Flow generated successfully")
+    print("Flow generated successfully")
     if result['warnings']:
-        print(f"⚠️  Warnings: {len(result['warnings'])}")
+        print(f"Warnings: {len(result['warnings'])}")
 else:
-    print(f"❌ Flow generation failed: {result['error']}")
+    print(f"Flow generation failed: {result['error']}")
     print("Error log:")
     for error in result['error_log']:
         print(f"  - {error}")
@@ -617,7 +617,7 @@ class FlowRecoveryManager:
     
     def _recover_missing_broker(self, flow, error_context):
         """Recover from missing MQTT broker."""
-        print("⚠️  Recovering from missing MQTT broker...")
+        print("Recovering from missing MQTT broker...")
         
         # Create a default broker
         default_broker = MQTTBroker(
@@ -638,7 +638,7 @@ class FlowRecoveryManager:
     
     def _recover_invalid_column(self, flow, error_context):
         """Recover from invalid column index."""
-        print("⚠️  Recovering from invalid column...")
+        print("Recovering from invalid column...")
         
         node = error_context.get('node')
         invalid_column = error_context.get('column')
@@ -662,7 +662,7 @@ class FlowRecoveryManager:
     
     def _recover_connection_failed(self, flow, error_context):
         """Recover from failed node connection."""
-        print("⚠️  Recovering from connection failure...")
+        print("Recovering from connection failure...")
         
         source = error_context.get('source')
         target = error_context.get('target')
@@ -698,7 +698,7 @@ class FlowRecoveryManager:
     
     def _recover_node_creation_failed(self, flow, error_context):
         """Recover from node creation failure."""
-        print("⚠️  Recovering from node creation failure...")
+        print("Recovering from node creation failure...")
         
         node_type = error_context.get('node_type', 'unknown')
         
@@ -788,13 +788,13 @@ def create_self_healing_flow():
         return flow.generate_json()
         
     except Exception as e:
-        print(f"❌ Self-healing flow creation failed: {e}")
+        print(f"Self-healing flow creation failed: {e}")
         return None
 
 # Test the self-healing flow
 flow_json = create_self_healing_flow()
 if flow_json:
-    print("✅ Self-healing flow created successfully")
+    print("Self-healing flow created successfully")
 ```
 
 ## Testing Error Scenarios
@@ -849,7 +849,7 @@ results = injector.run_all_scenarios()
 
 print("Error Scenario Test Results:")
 for scenario, result in results.items():
-    status = "✅ Caught" if not result['success'] else "❌ Missed"
+    status = "Caught" if not result['success'] else "Missed"
     error_type = result.get('error_type', 'None')
     print(f"  {status} {scenario}: {error_type}")
 ```
@@ -991,5 +991,3 @@ except InformativeError as e:
 
 - **[Examples](../examples/index.md)** - See complete error handling examples
 - **[API Reference](../api/exceptions.md)** - Detailed exception documentation
-- **[Testing Guide](../development/testing.md)** - Learn to test error scenarios
-- **[Best Practices](../development/best-practices.md)** - Advanced error handling patterns
