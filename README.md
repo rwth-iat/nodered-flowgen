@@ -109,3 +109,9 @@ The project uses modern Python development practices:
 ## License
 
 MIT License (see LICENSE file for details)
+
+## Funding
+
+<p align="center">
+  <img src="docs/images/funding-logo.png" alt="Funded by the European Union – NextGenerationEU." width="400">
+</p>
